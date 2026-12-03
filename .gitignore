@@ -1,0 +1,32 @@
+# 运行时数据
+server/data/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# 日志
+logs/
+*.log
+
+# 依赖
+node_modules/
+
+# 密钥与凭据
+.env
+*.pem
+*.key
+admin-password.txt
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Android 构建产物
+android/build/
+android/.gradle/
+android/local.properties
+*.apk
+*.aab

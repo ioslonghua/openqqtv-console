@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QQTV 控制台 · 云视听极光设备管理</title>
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --bg2: #101728;
+    --card: rgba(22, 30, 51, .72);
+    --line: rgba(120, 160, 255, .14);
+    --txt: #dfe7ff;
+    --dim: #8fa0c9;
+    --acc: #35c8ff;
+    --acc2: #7b6bff;
+    --ok: #2ee6a8;
+    --warn: #ffb454;
+    --err: #ff5c7a;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(123,107,255,.22), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(53,200,255,.16), transparent 55%),
+      var(--bg);
+    color: var(--txt);
+    min-height: 100%;
+  }
+  a { color: var(--acc); text-decoration: none; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 22px 18px 60px; }
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; margin-bottom: 20px;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+    backdrop-filter: blur(8px);
+  }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px; flex: none;
+    background: linear-gradient(135deg, var(--acc), var(--acc2));
+    display: grid; place-items: center; font-weight: 800; color: #04101c; font-size: 18px;
+  }
+  .topbar h1 { font-size: 17px; font-weight: 700; letter-spacing: .5px; }
+  .topbar .sub { font-size: 12px; color: var(--dim); }
+  .spacer { flex: 1; }
+  .pill {
+    font-size: 12px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--dim);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.off { background: var(--err); box-shadow: 0 0 8px var(--err); }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--line);
+    background: rgba(53,200,255,.08); color: var(--txt);
+    padding: 7px 14px; border-radius: 9px; transition: .15s;
+  }
+  button:hover { background: rgba(53,200,255,.2); border-color: rgba(53,200,255,.4); }
+  button.primary { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #04101c; font-weight: 700; border: 0; }
+  button.primary:hover { filter: brightness(1.12); }
+  button.danger { background: rgba(255,92,122,.12); color: var(--err); border-color: rgba(255,92,122,.3); }
+  button.danger:hover { background: rgba(255,92,122,.24); }
+  button.sm { padding: 4px 10px; font-size: 12px; border-radius: 7px; }
+  input, select {
+    font: inherit; color: var(--txt);
+    background: rgba(10,16,30,.8); border: 1px solid var(--line);
+    border-radius: 9px; padding: 9px 12px; outline: none; width: 100%;
+  }
+  input:focus, select:focus { border-color: rgba(53,200,255,.55); box-shadow: 0 0 0 3px rgba(53,200,255,.12); }
+  label { font-size: 12px; color: var(--dim); display: block; margin: 0 0 6px 2px; }
+
+  .grid { display: grid; gap: 16px; }
+  .cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 16px 18px; backdrop-filter: blur(8px);
+  }
+  .card .k { font-size: 12px; color: var(--dim); margin-bottom: 8px; }
+  .card .v { font-size: 28px; font-weight: 800; letter-spacing: .5px; }
+  .card .v.ok { color: var(--ok); }
+  .card .v.acc { color: var(--acc); }
+  .card .v small { font-size: 12px; color: var(--dim); font-weight: 400; margin-left: 6px; }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); backdrop-filter: blur(8px); overflow: hidden; }
+  .panel > header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 18px; border-bottom: 1px solid var(--line);
+    font-weight: 700; font-size: 14px; letter-spacing: .4px;
+  }
+  .panel > header .spacer { flex: 1; }
+  .panel .body { padding: 16px 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; color: var(--dim); font-weight: 600; font-size: 12px;
+    padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(120,160,255,.07); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: rgba(53,200,255,.04); }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .tag.on   { color: var(--ok);  border-color: rgba(46,230,168,.4);  background: rgba(46,230,168,.1); }
+  .tag.off  { color: var(--err); border-color: rgba(255,92,122,.4); background: rgba(255,92,122,.1); }
+  .tag.warn { color: var(--warn); border-color: rgba(255,180,84,.4); background: rgba(255,180,84,.1); }
+  .tag.mute { color: var(--dim); border-color: var(--line); }
+  .tag.info { color: var(--acc); border-color: rgba(53,200,255,.4); background: rgba(53,200,255,.1); }
+  .mono { font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; font-size: 12px; }
+  .dim { color: var(--dim); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .mt { margin-top: 14px; }
+  .mb { margin-bottom: 14px; }
+
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 50;
+    background: var(--bg2); border: 1px solid var(--line); border-left: 3px solid var(--acc);
+    padding: 12px 18px; border-radius: 10px; font-size: 13px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    opacity: 0; transform: translateY(8px); transition: .25s; pointer-events: none;
+    max-width: 380px;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  .toast.err { border-left-color: var(--err); }
+
+  /* 登录 */
+  #login {
+    position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+    background: radial-gradient(800px 400px at 70% 0%, rgba(123,107,255,.25), transparent 60%), var(--bg);
+  }
+  #login .box {
+    width: 380px; max-width: 92vw;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 34px 30px; backdrop-filter: blur(10px);
+  }
+  #login h2 { font-size: 20px; margin: 14px 0 4px; }
+  #login .sub { color: var(--dim); font-size: 12px; margin-bottom: 22px; }
+  #login input { margin-bottom: 14px; }
+  .hidden { display: none !important; }
+
+  .switch { position: relative; width: 40px; height: 22px; flex: none; cursor: pointer; }
+  .switch input { display: none; }
+  .switch i {
+    position: absolute; inset: 0; border-radius: 999px; background: rgba(120,160,255,.18); transition: .2s;
+  }
+  .switch i::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--dim); transition: .2s;
+  }
+  .switch input:checked + i { background: rgba(46,230,168,.35); }
+  .switch input:checked + i::after { left: 21px; background: var(--ok); }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kv { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13px; border-bottom: 1px dashed rgba(120,160,255,.1); }
+  .kv:last-child { border-bottom: 0; }
+  .ev { padding: 8px 0; border-bottom: 1px dashed rgba(120,160,255,.1); font-size: 13px; }
+  .ev:last-child { border-bottom: 0; }
+  .ev .t { color: var(--dim); font-size: 11px; margin-right: 8px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } .card .v { font-size: 22px; } }
+</style>
+</head>
+<body>
+
+<!-- 登录 -->
+<div id="login">
+  <div class="box">
+    <div class="logo" style="width:46px;height:46px;font-size:22px">Q</div>
+    <h2>QQTV 控制台</h2>
+    <div class="sub">云视听极光设备管理 · 远程唤起 · 指令下发</div>
+    <input id="tok" type="password" placeholder="管理员令牌（adminToken）" autocomplete="off">
+    <button class="primary" style="width:100%;padding:11px" onclick="doLogin()">进入控制台</button>
+    <div class="sub mt" style="text-align:center">令牌在服务端首次启动日志 / server/data/db.json 中</div>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <div class="logo">Q</div>
+    <div>
+      <h1>QQTV 控制台</h1>
+      <div class="sub">OpenQQTV · 云视听极光远程唤起平台</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill"><span class="dot" id="healthDot"></span><span id="healthTxt">连接中…</span></span>
+    <button class="sm" onclick="refreshAll()">刷新</button>
+    <button class="sm danger" onclick="logout()">退出</button>
+  </div>
+
+  <!-- 统计卡 -->
+  <div class="grid cards">
+    <div class="card"><div class="k">设备总数</div><div class="v" id="sTotal">-</div></div>
+    <div class="card"><div class="k">在线设备</div><div class="v ok" id="sOnline">-</div></div>
+    <div class="card"><div class="k">24h 指令</div><div class="v acc" id="sCmd">-</div></div>
+    <div class="card"><div class="k">成功率</div><div class="v ok" id="sRate">-<small id="sRateSub"></small></div></div>
+    <div class="card"><div class="k">平均延迟</div><div class="v" id="sLat">-<small>ms</small></div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns: 1.6fr 1fr; ">
+    <!-- 设备 -->
+    <div class="panel">
+      <header>
+        设备管理
+        <div class="spacer"></div>
+        <button class="sm" onclick="broadcast('OPEN')">📣 广播拉起</button>
+        <button class="sm" onclick="broadcast('STOP')">⏹ 广播停止</button>
+      </header>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>状态</th><th>名称 / 机型</th><th>IP</th><th>最近心跳</th><th>目标应用</th><th>操作</th>
+          </tr></thead>
+          <tbody id="devBody"><tr><td colspan="6" class="dim" style="text-align:center;padding:26px">暂无设备，等待 TV 端接入…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 配置 -->
+    <div class="panel">
+      <header>运行配置</header>
+      <div class="body">
+        <div class="mb">
+          <label>目标应用包名</label>
+          <input id="cPkg" class="mono">
+        </div>
+        <div class="mb">
+          <label>强启 Activity</label>
+          <input id="cAct" class="mono">
+        </div>
+        <div class="two mb">
+          <div>
+            <label>心跳间隔（秒）</label>
+            <input id="cHb" type="number" min="5" max="600">
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:16px;padding-bottom:6px">
+            <label class="switch" title="允许强启 Activity"><input type="checkbox" id="cActL"><i></i></label>
+            <span class="dim" style="font-size:12px">允许强启 Activity</span>
+            <label class="switch" title="允许停止目标应用"><input type="checkbox" id="cStop"><i></i></label>
+            <span class="dim" style="font-size:12px">允许停止</span>
+          </div>
+        </div>
+        <button class="primary" style="width:100%" onclick="saveConfig()">保存配置</button>
+        <div class="mt kv"><span class="dim">设备密钥 deviceKey</span><span class="mono" id="cKey">-</span></div>
+        <div class="kv"><span class="dim">接入地址</span><span class="mono" id="cUrl">-</span></div>
+        <div class="dim" style="font-size:12px;margin-top:10px">TV 端注册接口：<span class="mono">POST /api/devices/register</span>，请求头 <span class="mono">x-device-key</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid mt" style="grid-template-columns: 1.6fr 1fr;">
+    <!-- 指令记录 -->
+    <div class="panel">
+      <header>
+        指令记录
+        <div class="spacer"></div>
+        <select id="cmdFilter" style="width:auto" onchange="loadCommands()">
+          <option value="">全部状态</option>
+          <option value="pending">待下发</option>
+          <option value="sent">已下发</option>
+          <option value="done">已完成</option>
+          <option value="failed">失败</option>
+          <option value="expired">已过期</option>
+          <option value="timeout">超时</option>
+        </select>
+      </header>
+      <div style="overflow-x:auto;max-height:420px;overflow-y:auto">
+        <table>
+          <thead><tr><th>时间</th><th>设备</th><th>类型</th><th>状态</th><th>延迟</th><th>结果</th></tr></thead>
+          <tbody id="cmdBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 审计事件 -->
+    <div class="panel">
+      <header>审计事件</header>
+      <div class="body" id="evBody" style="max-height:420px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+let TOKEN = localStorage.getItem('qqtv_tok') || '';
+let TIMER = null;
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const timeAgo = (t) => {
+  if (!t) return '—';
+  const d = Date.now() - t;
+  if (d < 60e3) return Math.max(1, Math.floor(d / 1e3)) + ' 秒前';
+  if (d < 3600e3) return Math.floor(d / 60e3) + ' 分钟前';
+  if (d < 86400e3) return Math.floor(d / 3600e3) + ' 小时前';
+  return new Date(t).toLocaleString('zh-CN', { hour12: false });
+};
+
+function toast(msg, isErr) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = 'toast', 2600);
+}
+
+async function api(path, opt = {}) {
+  const o = Object.assign({ headers: { 'content-type': 'application/json', 'x-admin-token': TOKEN } }, opt);
+  if (o.body && typeof o.body !== 'string') o.body = JSON.stringify(o.body);
+  const r = await fetch(path, o);
+  if (r.status === 401) { showLogin(); throw new Error('令牌无效'); }
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) throw new Error(j.error || j.msg || '请求失败');
+  return j;
+}
+
+function showLogin() {
+  $('#login').classList.remove('hidden');
+  $('#app').classList.add('hidden');
+  if (TIMER) { clearInterval(TIMER); TIMER = null; }
+}
+function showApp() {
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  refreshAll();
+  if (TIMER) clearInterval(TIMER);
+  TIMER = setInterval(refreshAll, 5000);
+}
+async function doLogin() {
+  const t = $('#tok').value.trim();
+  if (!t) return toast('请输入管理员令牌', true);
+  TOKEN = t;
+  try {
+    await api('/api/stats');
+    localStorage.setItem('qqtv_tok', t);
+    showApp();
+    toast('已登录');
+  } catch (e) {
+    toast(e.message === '令牌无效' ? '令牌无效，请检查' : e.message, true);
+  }
+}
+function logout() {
+  localStorage.removeItem('qqtv_tok');
+  TOKEN = '';
+  showLogin();
+}
+$('#tok').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+
+async function refreshAll() {
+  try {
+    const [h, s, cfg] = await Promise.all([
+      api('/api/health'),
+      api('/api/stats'),
+      api('/api/config'),
+    ]);
+    $('#healthDot').className = 'dot';
+    $('#healthTxt').textContent = '服务正常 · ' + h.version;
+    $('#sTotal').textContent = s.stats.deviceTotal;
+    $('#sOnline').textContent = s.stats.deviceOnline;
+    $('#sCmd').textContent = s.stats.commands24h;
+    $('#sRate').innerHTML = (s.stats.successRate == null ? '—' : s.stats.successRate + '%')
+      + '<small>' + s.stats.success24h + '/' + s.stats.commands24h + '</small>';
+    $('#sLat').innerHTML = (s.stats.avgLatency == null ? '—' : s.stats.avgLatency) + '<small>ms</small>';
+
+    $('#cPkg').value = cfg.config.targetPackage;
+    $('#cAct').value = cfg.config.targetActivity;
+    $('#cHb').value = cfg.config.heartbeatSeconds;
+    $('#cActL').checked = cfg.config.allowActivityLaunch;
+    $('#cStop').checked = cfg.config.allowForceStop;
+    $('#cKey').textContent = cfg.config.deviceKey;
+    $('#cUrl').textContent = location.origin;
+
+    await Promise.all([loadDevices(), loadCommands(), loadEvents()]);
+  } catch (e) {
+    if (e.message !== '令牌无效') {
+      $('#healthDot').className = 'dot off';
+      $('#healthTxt').textContent = '服务不可达';
+    }
+  }
+}
+
+async function loadDevices() {
+  const j = await api('/api/devices');
+  const list = j.devices;
+  const tb = $('#devBody');
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="dim" style="text-align:center;padding:26px">暂无设备，等待 TV 端接入…</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map((d) => `
+    <tr>
+      <td>${d.online ? '<span class="tag on">在线</span>' : '<span class="tag off">离线</span>'}</td>
+      <td>
+        <div style="font-weight:600">${esc(d.name)}</div>
+        <div class="dim" style="font-size:11px">${esc(d.brand)} ${esc(d.model)} · Android ${esc(d.android)} · ${esc(d.appVersion || '-')}</div>
+        <div class="mono dim" style="font-size:11px">${esc(d.id)}</div>
+      </td>
+      <td class="mono">${esc(d.ip || '—')}</td>
+      <td class="dim">${timeAgo(d.lastSeen)}</td>
+      <td class="mono dim" style="font-size:11px">${esc(d.apps && d.apps.length ? d.apps.join('<br>') : '未上报')}</td>
+      <td>
+        <div class="row" style="gap:6px">
+          <button class="sm" onclick="sendCmd('${esc(d.id)}','OPEN')">▶ 拉起</button>
+          <button class="sm" onclick="sendCmd('${esc(d.id)}','OPEN_ACTIVITY')">⚡ 强启</button>
+          <button class="sm" onclick="sendCmd('${esc(d.id)}','STOP')">⏹</button>
+          <button class="sm" onclick="rename('${esc(d.id)}','${esc(d.name)}')">✎</button>
+          <button class="sm danger" onclick="delDev('${esc(d.id)}')">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function loadCommands() {
+  const st = $('#cmdFilter').value;
+  const j = await api('/api/commands?limit=80' + (st ? '&status=' + st : ''));
+  const badge = { done: ['on','完成'], failed: ['off','失败'], pending: ['warn','待下发'], sent: ['info','已下发'], expired: ['mute','过期'], timeout: ['mute','超时'] };
+  $('#cmdBody').innerHTML = j.commands.length ? j.commands.map((c) => `
+    <tr>
+      <td class="dim" style="white-space:nowrap">${esc(new Date(c.createdAt).toLocaleTimeString('zh-CN', { hour12: false }))}</td>
+      <td style="font-weight:600">${esc(c.deviceName)}</td>
+      <td><span class="tag info">${esc(c.type)}</span></td>
+      <td><span class="tag ${(badge[c.status] || ['mute', c.status])[0]}">${esc((badge[c.status] || [0, c.status])[1])}</span></td>
+      <td class="mono">${c.latency == null ? '—' : c.latency + 'ms'}</td>
+      <td class="dim" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.message || '')}">${esc(c.message || c.result || '—')}</td>
+    </tr>`).join('') : '<tr><td colspan="6" class="dim" style="text-align:center;padding:22px">暂无指令记录</td></tr>';
+}
+
+async function loadEvents() {
+  const j = await api('/api/events?limit=40');
+  $('#evBody').innerHTML = j.events.length ? j.events.map((e) => `
+    <div class="ev"><span class="t">${esc(new Date(e.at).toLocaleTimeString('zh-CN', { hour12: false }))}</span><span class="tag mute" style="margin-right:8px">${esc(e.kind)}</span>${esc(e.message)}</div>
+  `).join('') : '<div class="dim" style="text-align:center;padding:22px">暂无事件</div>';
+}
+
+async function sendCmd(id, type) {
+  try {
+    await api('/api/devices/' + id + '/command', { method: 'POST', body: { type } });
+    toast(type + ' 指令已下发');
+    loadCommands();
+  } catch (e) { toast(e.message, true); }
+}
+async function broadcast(type) {
+  try {
+    const j = await api('/api/commands/broadcast', { method: 'POST', body: { type, onlineOnly: true } });
+    toast('已广播到 ' + j.count + ' 台在线设备');
+    loadCommands();
+  } catch (e) { toast(e.message, true); }
+}
+async function saveConfig() {
+  try {
+    await api('/api/config', {
+      method: 'PUT',
+      body: {
+        targetPackage: $('#cPkg').value.trim(),
+        targetActivity: $('#cAct').value.trim(),
+        heartbeatSeconds: Number($('#cHb').value),
+        allowActivityLaunch: $('#cActL').checked,
+        allowForceStop: $('#cStop').checked,
+      },
+    });
+    toast('配置已保存');
+  } catch (e) { toast(e.message, true); }
+}
+async function rename(id, old) {
+  const n = prompt('修改设备名称', old);
+  if (n == null || !n.trim()) return;
+  try { await api('/api/devices/' + id, { method: 'PATCH', body: { name: n.trim() } }); toast('已改名'); loadDevices(); }
+  catch (e) { toast(e.message, true); }
+}
+async function delDev(id) {
+  if (!confirm('确定删除设备 ' + id + ' 及其指令记录？')) return;
+  try { await api('/api/devices/' + id, { method: 'DELETE' }); toast('设备已删除'); refreshAll(); }
+  catch (e) { toast(e.message, true); }
+}
+
+if (TOKEN) { api('/api/stats').then(showApp).catch(showLogin); } else showLogin();
+</script>
+</body>
+</html>
